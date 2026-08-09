@@ -35,6 +35,8 @@ export const getModel = async(agent)=>{
         return gemini;
     case "imageAnalyzer":
         return gemini;
+    case "intent":
+      return groq;
     default:
         return groq;
   }
