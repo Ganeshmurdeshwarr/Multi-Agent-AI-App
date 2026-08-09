@@ -147,6 +147,7 @@ const data = await structuredLLM.invoke(prompt);
     console.error("🔥 CODING AGENT ERROR:", error);
     console.error("🔥 ERROR MESSAGE:", error?.message);
     console.error("🔥 ERROR STACK:", error?.stack);
+    console.error("🔥 ERROR RESPONSE:", error?.response?.data || error?.response);
 
     return {
       ...state,
