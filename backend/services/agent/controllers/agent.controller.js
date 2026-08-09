@@ -47,6 +47,8 @@ export const agent = async (req, res) => {
       artifacts:result?.artifacts
     });
   } catch (error) {
-    next(error)
+     return res.status(error.status || 500).json({
+      message: error?.data?.message || error.message || "Something went wrong",
+    });
   }
 };
