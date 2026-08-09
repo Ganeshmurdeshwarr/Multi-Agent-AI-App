@@ -15,10 +15,15 @@ app.use((err,req,res,next)=>{
   if(err.status){
     return res.status(err.status).json(err.data)
   }
-  return res.status(500).json({message:`agent Error ${error}`})
+  return res.status(500).json({message:`agent Error ${err}`})
 })
 
 app.listen(port, () => {
   console.log(`agent started on port ${port}`);
   connectDB();
+});
+
+process.on("SIGTERM", () => {
+  console.log(`⚠️ Agent service received SIGTERM at ${new Date().toISOString()}`);
+  process.exit(0);
 });
