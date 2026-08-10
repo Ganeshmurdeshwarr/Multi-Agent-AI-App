@@ -1,3 +1,4 @@
+import { ChatDeepSeek } from "@langchain/deepseek";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai"
 import { ChatGroq } from "@langchain/groq"
 import { ChatOpenRouter } from "@langchain/openrouter";
@@ -14,6 +15,12 @@ const gemini = new ChatGoogleGenerativeAI({
     
 })
 
+
+const deepSeekLLM = new ChatDeepSeek({
+  model: "deepseek-reasoner",
+  temperature: 0,
+  // other params...
+})
 
 const openRouter = new ChatOpenRouter({
   model: "deepseek/deepseek-chat",
@@ -32,7 +39,7 @@ export const getModel = async(agent)=>{
     case "search":
         return groq;
     case "coding":
-        return openRouter;
+        return deepSeekLLM;
     case "imageAnalyzer":
         return gemini;
     case "intent":
