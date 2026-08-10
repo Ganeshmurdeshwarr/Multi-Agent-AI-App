@@ -39,7 +39,7 @@ export const getModel = async(agent)=>{
     case "search":
         return groq;
     case "coding":
-        return deepSeekLLM;
+        return gemini;
     case "imageAnalyzer":
         return gemini;
     case "intent":
