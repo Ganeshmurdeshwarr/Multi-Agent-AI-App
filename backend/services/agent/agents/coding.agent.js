@@ -16,10 +16,22 @@ const codingSchema = z.object({
 
 export const codingAgent = async (state) => {
   try {
+        console.time("CODING TOTAL");
+
+    console.time("1. checkAgentLimit");
     await checkAgentLimit(state.userId, "coding");
+        console.timeEnd("1. checkAgentLimit");
+
+    console.time("2. get intent model");
 
     const intentLLM = await getModel("intent");
+        console.timeEnd("2. get intent model");
+    console.time("3. get coding model");
+
     const llm = await getModel("coding");
+     console.timeEnd("3. get coding model");
+
+    console.time("4. intent LLM");
     const intentRes = await intentLLM.invoke(`
 
 You are an intent classifier.
@@ -87,14 +99,32 @@ ${state.prompt}
 
 `;
 
+console.time("5. structured coding LLM");
 
 const structuredLLM = llm.withStructuredOutput(codingSchema);
 
+
+
 const data = await structuredLLM.invoke(prompt);
+
+
+console.timeEnd("5. structured coding LLM");
+
+      console.log(
+        "Generated files:",
+        data.files?.map(f => ({
+          name: f.name,
+          chars: f.content.length
+        }))
+      );
+
+      console.time("6. deduct credits");
   await deductCredits(state.userId, "coding");
 
 
+ console.timeEnd("6. deduct credits");
 
+      console.timeEnd("CODING TOTAL");
     
 
   return {
