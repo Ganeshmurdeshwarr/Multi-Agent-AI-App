@@ -32,7 +32,7 @@ export const getModel = async(agent)=>{
     case "search":
         return groq;
     case "coding":
-        return gemini;
+        return openRouter;
     case "imageAnalyzer":
         return gemini;
     case "intent":

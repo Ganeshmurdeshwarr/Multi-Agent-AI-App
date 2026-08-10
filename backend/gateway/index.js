@@ -26,7 +26,6 @@ app.use("/api/billing", protect, proxyWithHeader(process.env.BILLING_SERVICE));
 app.use("/api/agent", protect, proxyWithHeader(process.env.AGENT_SERVICE));
 dotenv.config();
 
-console.log("BILLING_SERVICE:", process.env.BILLING_SERVICE);
 app.use("/api/me", protect, getCurrentUser);
 
 app.use("/", (req, res) => {
