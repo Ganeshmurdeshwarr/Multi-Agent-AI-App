@@ -4,34 +4,23 @@ import { checkAgentLimit } from "../config/agentLimit.js";
 import { getModel } from "../config/LLMModel.js";
 import { deductCredits } from "../utils/deductCredits.js";
 
-
 const codingSchema = z.object({
   files: z.array(
     z.object({
       name: z.string(),
       content: z.string(),
-    })
+    }),
   ),
 });
 
 export const codingAgent = async (state) => {
   try {
-        console.time("CODING TOTAL");
-
-    console.time("1. checkAgentLimit");
     await checkAgentLimit(state.userId, "coding");
-        console.timeEnd("1. checkAgentLimit");
-
-    console.time("2. get intent model");
 
     const intentLLM = await getModel("intent");
-        console.timeEnd("2. get intent model");
-    console.time("3. get coding model");
 
     const llm = await getModel("coding");
-     console.timeEnd("3. get coding model");
 
-    console.time("4. intent LLM");
     const intentRes = await intentLLM.invoke(`
 
 You are an intent classifier.
@@ -55,8 +44,7 @@ ${state.prompt}
     const intent = intentRes.content.trim();
 
     if (intent === `CODE_GENERATION`) {
-
-const prompt = `You are PowerAI Coding Agent.
+      const prompt = `You are PowerAI Coding Agent.
 
 Generate the requested project.
 
@@ -80,6 +68,46 @@ Rules:
 - Professional spacing
 - Single page unless user asks otherwise
 
+OUTPUT SIZE RULES:
+
+- Keep the project concise and production-ready.
+- Generate only necessary code.
+- Avoid excessive CSS.
+- Avoid repeated CSS rules.
+- Avoid excessive animations.
+- Avoid unnecessary JavaScript.
+- Do not add comments unless they are genuinely useful.
+- Do not generate unused components/functions.
+- Do not repeat styles.
+- Prefer reusable CSS classes.
+- Keep HTML semantic and concise.
+- Keep JavaScript focused only on required interactions.
+- For a single-page project, aim for:
+  - HTML: under 15 KB
+  - CSS: under 20 KB
+  - JS: under 10 KB
+
+
+  OUTPUT EFFICIENCY:
+
+- Generate only the code required by the user's request.
+- Keep the implementation concise and production-ready.
+- Do not add features that were not requested.
+- Do not generate unnecessary HTML elements.
+- Do not generate unused CSS classes.
+- Do not generate unused JavaScript.
+- Avoid duplicate CSS.
+- Avoid excessive animations.
+- Avoid excessive comments.
+- Do not create README files.
+- Do not create package.json unless explicitly requested.
+- Do not create additional files unless necessary.
+- For a single-page website, normally generate only:
+  index.html
+  styles.css
+  script.js
+- Reuse CSS classes instead of repeating styles.
+- Keep JavaScript focused on the requested interactions.
 
 IMAGES
 =========================
@@ -99,51 +127,27 @@ ${state.prompt}
 
 `;
 
-console.time("5. structured coding LLM");
+      const structuredLLM = llm.withStructuredOutput(codingSchema);
 
-const structuredLLM = llm.withStructuredOutput(codingSchema);
+      const data = await structuredLLM.invoke(prompt);
 
+      await deductCredits(state.userId, "coding");
 
+      return {
+        ...state,
+        aiResponse: "Code Generated Successfully",
+        artifacts: [
+          {
+            id: Date.now(),
+            type: "Project",
+            files: data.files || [],
+            title: state.prompt,
+          },
+        ],
+      };
+    }
 
-const data = await structuredLLM.invoke(prompt);
-
-
-console.timeEnd("5. structured coding LLM");
-
-      console.log(
-        "Generated files:",
-        data.files?.map(f => ({
-          name: f.name,
-          chars: f.content.length
-        }))
-      );
-
-      console.time("6. deduct credits");
-  await deductCredits(state.userId, "coding");
-
-
- console.timeEnd("6. deduct credits");
-
-      console.timeEnd("CODING TOTAL");
-    
-
-  return {
-    ...state,
-    aiResponse: "Code Generated Successfully",
-    artifacts: [
-      {
-        id: Date.now(),
-        type: "Project",
-        files: data.files || [],
-        title: state.prompt,
-      },
-    ],
-  };
-
-} 
-     
-
-  const res = await llm.invoke(`
+    const res = await llm.invoke(`
   The user's request is:
 
   ${intent}
@@ -177,7 +181,10 @@ console.timeEnd("5. structured coding LLM");
     console.error("🔥 CODING AGENT ERROR:", error);
     console.error("🔥 ERROR MESSAGE:", error?.message);
     console.error("🔥 ERROR STACK:", error?.stack);
-    console.error("🔥 ERROR RESPONSE:", error?.response?.data || error?.response);
+    console.error(
+      "🔥 ERROR RESPONSE:",
+      error?.response?.data || error?.response,
+    );
 
     return {
       ...state,
