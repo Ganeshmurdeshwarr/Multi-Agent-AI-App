@@ -188,7 +188,7 @@ ${state.prompt}
 
     return {
       ...state,
-      aiResponse: `❌ Failed to generate code: ${error?.message || "Unknown error"}`,
+      aiResponse: `❌ Failed to generate code Please try again later`,
       artifacts: [],
     };
   }
