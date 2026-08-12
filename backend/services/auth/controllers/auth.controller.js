@@ -141,10 +141,26 @@ export const deductCredits = async (req, res) => {
   try {
     const { userId, agent } = req.body;
 
+    console.log("💰 DEDUCT REQUEST:", {
+      userId,
+      agent,
+    });
+
     const COST = {
-      chat:1, search:5, coding:10, pdf: 10, ppt: 10, image: 10,};
+      chat: 1,
+      search: 5,
+      coding: 10,
+      pdf: 10,
+      ppt: 10,
+      image: 10,
+    };
 
     const user = await User.findById(userId);
+
+    console.log("💰 USER BEFORE DEDUCT:", {
+      found: !!user,
+      credits: user?.credits,
+    });
 
     if (!user) {
       return res.status(404).json({
@@ -166,11 +182,17 @@ export const deductCredits = async (req, res) => {
 
     await user.save();
 
+    console.log("💰 USER AFTER DEDUCT:", {
+      userId: user._id,
+      credits: user.credits,
+    });
+
     const sessionId = await redis.get(`user-session-${user?._id}`);
 
     if (sessionId) {
       await redis.set(
-        `session-${sessionId}`, JSON.stringify({
+        `session-${sessionId}`,
+        JSON.stringify({
           _id: user._id,
           email: user.email,
           avatar: user.avatar,
@@ -178,7 +200,9 @@ export const deductCredits = async (req, res) => {
           plan: user.plan,
           credits: user.credits,
           totalCredits: user.totalCredits,
-        }), "EX",60 * 60 * 24 * 7,
+        }),
+        "EX",
+        60 * 60 * 24 * 7,
       );
     }
 
@@ -187,7 +211,7 @@ export const deductCredits = async (req, res) => {
       credits: user.credits,
     });
   } catch (error) {
-    console.log(error);
+    console.error("💰 DEDUCT ERROR:", error);
     return res.status(500).json({
       success: false,
       message: error.message,
