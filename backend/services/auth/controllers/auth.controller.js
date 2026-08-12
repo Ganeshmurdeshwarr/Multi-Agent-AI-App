@@ -171,12 +171,7 @@ export const deductCredits = async (req, res) => {
 
     const requiredCredits = COST[agent] || 1;
 
-    if (user.credits < requiredCredits) {
-      return res.status(400).json({
-        success: false,
-        message: "Not enough credits.",
-      });
-    }
+   
 
     user.credits -= requiredCredits;
 
@@ -212,6 +207,58 @@ export const deductCredits = async (req, res) => {
     });
   } catch (error) {
     console.error("💰 DEDUCT ERROR:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+export const checkCredits = async (req, res) => {
+  try {
+    const { userId, agent } = req.body;
+
+    const COST = {
+      chat: 1,
+      search: 5,
+      coding: 10,
+      pdf: 10,
+      ppt: 10,
+      image: 10,
+    };
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const requiredCredits = COST[agent] || 1;
+
+    if (user.credits < requiredCredits) {
+      return res.status(200).json({
+        success: false,
+        enoughCredits: false,
+        credits: user.credits,
+        requiredCredits,
+        message: `Not enough credits. You need ${requiredCredits} credits, but you have ${user.credits}.`,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      enoughCredits: true,
+      credits: user.credits,
+      requiredCredits,
+    });
+
+  } catch (error) {
+    console.error("CHECK CREDITS ERROR:", error);
+
     return res.status(500).json({
       success: false,
       message: error.message,

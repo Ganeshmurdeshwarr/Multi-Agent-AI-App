@@ -7,10 +7,19 @@ import { getModel } from "../config/LLMModel.js";
 import { getMemory } from "../config/memory.js";
 import { deductCredits } from "../utils/deductCredits.js";
 import { checkAgentLimit } from "../config/agentLimit.js";
+import { checkCredits } from "../utils/checkCredits.js";
 
 export const chatAgent = async (state) => {
   try {
     await checkAgentLimit(state.userId, "chat");
+  const credit =  await checkCredits(state.userId, "chat");
+
+    if (!credit?.enoughCredits) {
+  return {
+    ...state,
+    aiResponse: `⚡ ${credit?.message || "Not enough credits."}`,
+  };
+}
 
     const llm = await getModel("chat");
 

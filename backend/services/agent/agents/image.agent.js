@@ -4,6 +4,7 @@ import { getModel } from "../config/LLMModel.js";
 import { getFormS3 } from "../utils/getFormS3.js";
 import { deductCredits } from "../utils/deductCredits.js";
 import { checkAgentLimit } from "../config/agentLimit.js";
+import { checkCredits } from "../utils/checkCredits.js";
 
 export const imageAgent = async (state) => {
 
@@ -11,6 +12,14 @@ export const imageAgent = async (state) => {
     try {
    await checkAgentLimit(state.userId ,"image")
 
+   const credit = await checkCredits(state.userId, "image");
+
+if (!credit?.enoughCredits) {
+  return {
+    ...state,
+    aiResponse: `⚡ ${credit?.message || "Not enough credits."}`,
+  };
+}
         
   const llm = await getModel("image");
   const res = await llm.invoke(`

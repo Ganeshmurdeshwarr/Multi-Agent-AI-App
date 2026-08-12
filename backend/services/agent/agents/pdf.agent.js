@@ -1,5 +1,6 @@
 import { checkAgentLimit } from "../config/agentLimit.js"
 import {getModel} from "../config/LLMModel.js"
+import { checkCredits } from "../utils/checkCredits.js"
 import { deductCredits } from "../utils/deductCredits.js"
 import { generatePdf } from "../utils/generatePdf.js"
 import { getFormS3 } from "../utils/getFormS3.js"
@@ -8,6 +9,15 @@ import { uploadS3 } from "../utils/uploadToS3.js"
 export const pdfAgent = async(state)=>{
     try {
            await checkAgentLimit(state.userId ,"pdf")
+
+           const credit = await checkCredits(state.userId, "pdf");
+
+if (!credit?.enoughCredits) {
+  return {
+    ...state,
+    aiResponse: `⚡ ${credit?.message || "Not enough credits."}`,
+  };
+}
         
         const llm = await getModel("pdf")
         const prompt =`

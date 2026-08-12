@@ -3,6 +3,7 @@ import { z } from "zod";
 import { checkAgentLimit } from "../config/agentLimit.js";
 import { getModel } from "../config/LLMModel.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { checkCredits } from "../utils/checkCredits.js";
 
 const codingSchema = z.object({
   files: z.array(
@@ -16,6 +17,15 @@ const codingSchema = z.object({
 export const codingAgent = async (state) => {
   try {
     await checkAgentLimit(state.userId, "coding");
+
+    const credit = await checkCredits(state.userId, "coding");
+
+if (!credit?.enoughCredits) {
+  return {
+    ...state,
+    aiResponse: `⚡ ${credit?.message || "Not enough credits."}`,
+  };
+}
 
     const intentLLM = await getModel("intent");
 

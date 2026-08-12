@@ -4,6 +4,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { deductCredits } from "../utils/deductCredits.js";
 import { getModel } from "../config/LLMModel.js";
 import { checkAgentLimit } from "../config/agentLimit.js";
+import { checkCredits } from "../utils/checkCredits.js";
 
 
 export const imageAnalyzer= async(state)=>{
@@ -11,7 +12,14 @@ export const imageAnalyzer= async(state)=>{
   try {
 
    await checkAgentLimit(state.userId ,"imageAnalyzer")
+const credit = await checkCredits(state.userId, "image");
 
+if (!credit?.enoughCredits) {
+  return {
+    ...state,
+    aiResponse: `⚡ ${credit?.message || "Not enough credits."}`,
+  };
+}
 
     const llm =await getModel("imageAnalyzer");
 
