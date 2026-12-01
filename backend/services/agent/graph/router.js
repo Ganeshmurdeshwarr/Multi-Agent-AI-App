@@ -2,6 +2,13 @@ import { getModel } from "../config/LLMModel.js";
 
 export const router = async (state) => {
 
+if(state.file?.mimetype === "application/pdf" || state.documentId){
+      return{
+         ...state,
+         agent:"pdfRag"
+      }
+}
+
    if(state.agent && state.agent !== "auto"){
    return  {
     ...state,
@@ -10,13 +17,6 @@ export const router = async (state) => {
    }
 
 if(state.file){
- if(state.file.mimetype==="application/pdf"){
-      return{
-         ...state,
-         agent:"pdfRag"
-      }
-   }
-
    if(state.file.mimetype.startsWith("image/")){
       return{
          ...state,
