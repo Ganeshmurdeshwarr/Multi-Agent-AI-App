@@ -9,17 +9,21 @@ const groq = new ChatGroq({
 const gemini = new ChatGoogleGenerativeAI({
   model: "gemini-3.6-flash",
   temperature: 0,
+  maxRetries: 1,
+
 });
 
 const openRouter = new ChatOpenRouter({
   model: "deepseek/deepseek-chat",
   temperature: 0,
-  maxTokens: 2000,
+  maxTokens: 1500,
 });
 
 export const getModel = async (agent) => {
   switch (agent) {
     case "chat":
+      return groq;
+    case "intent":
       return groq;
     case "search":
       return groq;
@@ -27,8 +31,6 @@ export const getModel = async (agent) => {
       return gemini;
     case "imageAnalyzer":
       return gemini;
-    case "intent":
-      return groq;
     default:
       return groq;
   }

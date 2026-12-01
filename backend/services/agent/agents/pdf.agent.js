@@ -1,79 +1,83 @@
-import { checkAgentLimit } from "../config/agentLimit.js"
-import {getModel} from "../config/LLMModel.js"
-import { checkCredits } from "../utils/checkCredits.js"
-import { deductCredits } from "../utils/deductCredits.js"
-import { generatePdf } from "../utils/generatePdf.js"
-import { getFormS3 } from "../utils/getFormS3.js"
-import { uploadS3 } from "../utils/uploadToS3.js"
 
-export const pdfAgent = async(state)=>{
-    try {
-           await checkAgentLimit(state.userId ,"pdf")
+import { checkAgentLimit } from "../config/agentLimit.js";
+import { getModel } from "../config/LLMModel.js";
+import { checkCredits } from "../utils/checkCredits.js";
+import { deductCredits } from "../utils/deductCredits.js";
+import { generatePdf } from "../utils/generatePdf.js";
+import { uploadCloudinary } from "../utils/uploadToCloudinary.js";
 
-           const credit = await checkCredits(state.userId, "pdf");
+export const pdfAgent = async (state) => {
+  try {
+    await checkAgentLimit(state.userId, "pdf");
 
-if (!credit?.enoughCredits) {
-  return {
-    ...state,
-    aiResponse: `⚡ ${credit?.message || "Not enough credits."}`,
-  };
+    const credit = await checkCredits(state.userId, "pdf");
+
+    if (!credit?.enoughCredits) {
+      return {
+        ...state,
+        aiResponse: `⚡ ${credit?.message || "Not enough credits."}`,
+      };
+    }
+
+    const llm = await getModel("pdf");
+
+    const prompt = `
+You are an expert document writer.
+
+Return ONLY valid JSON.
+Do NOT return markdown.
+Do NOT return explanation.
+
+Structure:
+{
+  "title": "",
+  "subtitle": "",
+  "section": [
+    {
+      "heading": "",
+      "points": []
+    }
+  ]
 }
-        
-        const llm = await getModel("pdf")
-        const prompt =`
-        Your are an expert document writer.
 
-        Return ONLY valid JSON.
+Generate 4-8 sections.
+Each section should have 3-6 concise bullet points.
 
-        Do NOT return markdown.
+Topic:
+${state.prompt}`;
 
-        Do NOT return explanation.
+    const res = await llm.invoke(prompt);
 
-        Structure:
+    const data = JSON.parse(res.content);
 
-        {
-        "title":"",
-        "subtitle":"",
-        "section":[
-        {
-        "heading":"",
-        "points":[]
-        }
-        ]
-        }
+    const pdfBuffer = await generatePdf(data);
 
-        Generate 4-8 sections.
+    const filename = `pdf-${Date.now()}.pdf`;
 
-        Each section should have 3-6 concise bullet points
+    const downloadUrl = await uploadCloudinary(
+      filename,
+      pdfBuffer,
+      "application/pdf"
+    );
 
-        Topic: 
-        ${state.prompt}`
+    await deductCredits(state.userId, "pdf");
 
-        const res = await llm.invoke(prompt)
-        const data =  JSON.parse(res.content)
-        const pdfBuffer = await generatePdf(data)
-        const filename = `pdf-${Date.now()}.pdf`
-        await uploadS3(filename , pdfBuffer , "application/pdf")
+    return {
+      ...state,
+      aiResponse: `# PDF Generated
 
-        const downloadUrl = await getFormS3(filename , 10*60 )
-    await deductCredits(state.userId, "pdf")
-
-        return {
-            ...state,
-            aiResponse:`# PDF Generated
-            
 **${data.title}**
 
-📩 [Download PDF](${downloadUrl})
+📩 [Download PDF](${downloadUrl})`,
+    };
 
-_Link expires in 10 minutes._`
+  } catch (error) {
+    console.log(error);
 
-}
-    } catch (error) {
-        console.log(error)
-        return{
-            ...state,
-            aiResponse: error?.data?.message || "❌ Failed to generate Pdf"
-        }
-    }
-}
+    return {
+      ...state,
+      aiResponse:
+        error?.data?.message || "❌ Failed to generate PDF",
+    };
+  }
+};

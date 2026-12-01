@@ -2,11 +2,13 @@ import express from 'express';
 import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import router from './routes/auth.router.js';
+import cookieParser from "cookie-parser";
 
 dotenv.config();
-const port = process.env.PORT || 8000;
+const port = process.env.PORT || 8001;
 const app = express();
 app.use(express.json());
+app.use(cookieParser());
 
 
 

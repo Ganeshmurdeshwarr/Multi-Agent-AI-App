@@ -71,7 +71,11 @@ export const logout = async (req, res) => {
     const sessionId = req.cookies?.session;
     await redis.del(`session-${sessionId}`);
 
-    res.clearCookie("session");
+    res.clearCookie("session" , {
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
+});
     return res
       .status(200)
       .json({ success: true, message: "user logout successfully" });

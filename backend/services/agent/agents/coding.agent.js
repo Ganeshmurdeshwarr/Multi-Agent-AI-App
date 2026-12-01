@@ -188,18 +188,25 @@ ${state.prompt}
       artifacts: [],
     };
   } catch (error) {
-    console.error("🔥 CODING AGENT ERROR:", error);
-    console.error("🔥 ERROR MESSAGE:", error?.message);
-    console.error("🔥 ERROR STACK:", error?.stack);
-    console.error(
-      "🔥 ERROR RESPONSE:",
-      error?.response?.data || error?.response,
-    );
+   
+let errorMessage = "⚠️ AI provider credits are insufficient.";
 
-    return {
-      ...state,
-      aiResponse: `❌ Failed to generate code Please try again later`,
-      artifacts: [],
-    };
+if (error?.status === 503 || error?.statusCode === 503) {
+  errorMessage =
+    "⚠️ Gemini is currently experiencing high demand. Please try again shortly.";
+} else if (error?.status === 429 || error?.statusCode === 429) {
+  errorMessage =
+    "⚠️ API rate limit reached. Please try again later.";
+} else if (error?.status === 402 || error?.statusCode === 402) {
+  errorMessage =
+    "⚠️ AI provider credits are insufficient. Please check your API account.";
+}
+
+return {
+  ...state,
+  aiResponse: errorMessage,
+  artifacts: [],
+};
+
   }
 };

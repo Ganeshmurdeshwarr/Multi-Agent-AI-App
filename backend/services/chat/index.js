@@ -3,11 +3,12 @@ import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 dotenv.config();
 import router from "./routes/chat.routes.js"
+import cookieParser from 'cookie-parser';
 
-const port = process.env.PORT;
+const port = process.env.PORT || 8002;
 const app = express();
 app.use(express.json());
-
+app.use(cookieParser());
 
 
 app.use("/" , router)
