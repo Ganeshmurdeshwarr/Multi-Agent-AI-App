@@ -10,6 +10,10 @@ app.use(express.json());
 
 app.use("/" ,router )
 
+app.use("/", (req, res) => {
+  res.send("agent service is running");
+});
+
 app.use((err,req,res,next)=>{
   console.log(err)
   if(err.status){

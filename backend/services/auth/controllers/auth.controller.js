@@ -145,10 +145,7 @@ export const deductCredits = async (req, res) => {
   try {
     const { userId, agent } = req.body;
 
-    console.log("💰 DEDUCT REQUEST:", {
-      userId,
-      agent,
-    });
+   
 
     const COST = {
       chat: 1,
@@ -161,11 +158,7 @@ export const deductCredits = async (req, res) => {
 
     const user = await User.findById(userId);
 
-    console.log("💰 USER BEFORE DEDUCT:", {
-      found: !!user,
-      credits: user?.credits,
-    });
-
+   
     if (!user) {
       return res.status(404).json({
         success: false,
@@ -181,10 +174,7 @@ export const deductCredits = async (req, res) => {
 
     await user.save();
 
-    console.log("💰 USER AFTER DEDUCT:", {
-      userId: user._id,
-      credits: user.credits,
-    });
+   
 
     const sessionId = await redis.get(`user-session-${user?._id}`);
 

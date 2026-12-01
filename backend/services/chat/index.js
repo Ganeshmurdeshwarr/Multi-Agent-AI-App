@@ -13,7 +13,9 @@ app.use(cookieParser());
 
 app.use("/" , router)
 
-
+app.use("/", (req, res) => {
+  res.send("chat service is running");
+});
 
 app.listen(port, () => {
   console.log(`chat started on port ${port}`);

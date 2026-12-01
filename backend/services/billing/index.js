@@ -13,6 +13,10 @@ app.use(express.json());
 
 app.use("/",router)
 
+app.use("/", (req, res) => {
+  res.send("billing service is running");
+});
+
 app.listen(port, () => {
   console.log(`Billing started on port ${port}`);
   connectDB();
